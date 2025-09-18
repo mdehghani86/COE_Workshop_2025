@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowledge Map Tool - Complete Prompts & Data</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 30px;
+            z-index: 1000;
+        }
+
+        .header-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Tab Navigation */
+        .tab-nav {
+            position: fixed;
+            top: 60px;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 20px;
+            z-index: 999;
+            overflow-x: auto;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            background: #f0f0f0;
+            color: #666;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .tab-btn.active {
+            background: #0066ff;
+            color: white;
+        }
+
+        /* Main Container */
+        .main-container {
+            padding-top: 130px;
+            padding-bottom: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-left: 40px;
+            padding-right: 40px;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Title Section */
+        .title-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 42px;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: #666;
+        }
+
+        /* API Key Warning Box - Special for Stage 4 */
+        .api-warning-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.2);
+        }
+
+        .api-warning-title {
+            color: #856404;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .api-key-display {
+            background: #1a1a2e;
+            color: #4fc3f7;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            word-break: break-all;
+            margin: 15px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .api-key-text {
+            flex: 1;
+            margin-right: 10px;
+        }
+
+        .copy-api-btn {
+            background: #4fc3f7;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .copy-api-btn:hover {
+            background: #0066ff;
+        }
+
+        .api-warning-text {
+            color: #856404;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Prompt Container */
+        .prompt-container {
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 1px solid #dee2e6;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .prompt-header {
+            background: #0066ff;
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .prompt-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .prompt-content {
+            padding: 30px;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .prompt-content pre {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            color: #e0e0e0;
+        }
+
+        /* JSON specific styling */
+        .json-content {
+            font-size: 13px;
+        }
+
+        /* Sections in prompt */
+        .prompt-section-title {
+            color: #4fc3f7;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #4fc3f7;
+            padding-bottom: 5px;
+        }
+
+        /* Button */
+        .btn {
+            background: white;
+            color: #0066ff;
+            border: 2px solid white;
+            padding: 10px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #0066ff;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        /* Success message */
+        .copy-success {
+            position: fixed;
+            top: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #10b981;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 2000;
+        }
+
+        .copy-success.show {
+            opacity: 1;
+        }
+
+        /* Scrollbar styling */
+        .prompt-content::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .prompt-content::-webkit-scrollbar-track {
+            background: #2a2a3e;
+            border-radius: 10px;
+        }
+
+        .prompt-content::-webkit-scrollbar-thumb {
+            background: #4fc3f7;
+            border-radius: 10px;
+        }
+
+        .prompt-content::-webkit-scrollbar-thumb:hover {
+            background: #0066ff;
+        }
+
+        /* Info card */
+        .info-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .info-card p {
+            color: #666;
+            line-height: 1.6;
+            font-size: 16px;
+        }
+
+        .highlight {
+            color: #0066ff;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .tab-nav {
+                padding: 0 10px;
+            }
+            
+            .tab-buttons {
+                gap: 5px;
+            }
+            
+            .tab-btn {
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+            
+            h1 {
+                font-size: 32px;
+            }
+            
+            .main-container {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+        }
+    </style>
+    
+    <script>
+        // Password check function
+        function checkPassword() {
+            const passwordInput = document.getElementById('apiPassword');
+            const password = passwordInput.value;
+            const correctPassword = 'COE2025';
+            
+            if (password === correctPassword) {
+                // Hide password section, show API key section
+                document.getElementById('passwordSection').style.display = 'none';
+                document.getElementById('apiKeySection').style.display = 'block';
+                document.getElementById('passwordError').style.display = 'none';
+            } else {
+                // Show error message
+                document.getElementById('passwordError').style.display = 'block';
+                passwordInput.value = '';
+            }
+        }
+        
+        // Allow Enter key to submit password
+        document.addEventListener('DOMContentLoaded', function() {
+            const passwordInput = document.getElementById('apiPassword');
+            if (passwordInput) {
+                passwordInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        checkPassword();
+                    }
+                });
+            }
+        });
+
+        // Tab switching function
+        function switchTab(event, tabIndex) {
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            // Remove active class from all
+            for (let i = 0; i < tabButtons.length; i++) {
+                tabButtons[i].classList.remove('active');
+            }
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove('active');
+            }
+            
+            // Add active class to selected
+            event.target.classList.add('active');
+            if (tabContents[tabIndex]) {
+                tabContents[tabIndex].classList.add('active');
+            }
+        }
+
+        // Copy functionality
+        function copyContent(elementId) {
+            const element = document.getElementById(elementId);
+            if (!element) {
+                console.error('Element not found:', elementId);
+                return;
+            }
+            
+            const content = element.innerText || element.textContent;
+            
+            const textarea = document.createElement('textarea');
+            textarea.value = content;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            
+            try {
+                document.execCommand('copy');
+                showSuccessMessage();
+            } catch (err) {
+                console.error('Failed to copy:', err);
+            }
+            
+            document.body.removeChild(textarea);
+        }
+
+        // Copy API Key
+        function copyAPIKey() {
+            const apiKeyElement = document.getElementById('apiKey');
+            if (!apiKeyElement) {
+                console.error('API key element not found');
+                return;
+            }
+            
+            const apiKey = apiKeyElement.innerText || apiKeyElement.textContent;
+            
+            const textarea = document.createElement('textarea');
+            textarea.value = apiKey;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            
+            try {
+                document.execCommand('copy');
+                showSuccessMessage();
+            } catch (err) {
+                console.error('Failed to copy API key:', err);
+            }
+            
+            document.body.removeChild(textarea);
+        }
+
+        // Show success message
+        function showSuccessMessage() {
+            const successMsg = document.getElementById('copySuccess');
+            if (successMsg) {
+                successMsg.classList.add('show');
+                setTimeout(() => {
+                    successMsg.classList.remove('show');
+                }, 3000);
+            }
+        }
+    </script>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-title">Knowledge Map Tool Prompts & Data</div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-nav">
+        <div class="tab-buttons">
+            <button class="tab-btn active" onclick="switchTab(event, 0)">JSON Data</button>
+            <button class="tab-btn" onclick="switchTab(event, 1)">Stage 1: Paper Explorer</button>
+            <button class="tab-btn" onclick="switchTab(event, 2)">Stage 2: Timeline View</button>
+            <button class="tab-btn" onclick="switchTab(event, 3)">Stage 3: Network View</button>
+            <button class="tab-btn" onclick="switchTab(event, 4)">Stage 4: AI Writer</button>
+        </div>
+    </div>
+
+    <!-- Success Message -->
+    <div class="copy-success" id="copySuccess">✓ Copied to clipboard!</div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        
+        <!-- Tab 0: JSON Data -->
+        <div class="tab-content active">
+            <div class="title-section">
+                <h1>JSON Dataset</h1>
+                <p class="subtitle">15 AI & Digital Twin Research Papers (2020-2025)</p>
+            </div>
+
+            <div class="info-card">
+                <p>
+                    <span class="highlight">Complete Dataset:</span> Contains 15 research papers with all metadata fields including 
+                    id, title, year, authors, journal, abstract, key_terms, main_contribution, methodology, tools, software, 
+                    citations, doi, research_gaps, and future_directions.
+                </p>
+            </div>
+
+            <div class="prompt-container">
+                <div class="prompt-header">
+                    <h2>📊 Complete JSON Dataset</h2>
+                    <button class="btn" onclick="copyContent('jsonData')">Copy JSON</button>
+                </div>
+                <div class="prompt-content">
+                    <pre id="jsonData" class="json-content">{
+  "digital_twin_ai_papers": [
+    {
+      "id": 1,
+      "title": "Artificial Intelligence in Digital Twins—A Systematic Literature Review",
+      "year": 2024,
+      "authors": ["Tim Kreuzer", "Panagiotis Papapetrou", "Jelena Zdravkovic"],
+      "journal": "Information and Software Technology",
+      "abstract": "This study reviews the literature at the intersection of artificial intelligence and digital twins, analyzing 149 related studies. The research demonstrates the applicability of AI-integrated digital twins across different fields while highlighting gaps in in-depth modeling approaches. Many articles focus on AI implementation and testing rather than comprehensive digital twin modeling. The majority of publications do not demonstrate a virtual-to-physical connection between the digital twin and real-world systems, indicating significant opportunities for improvement.",
+      "key_terms": ["artificial intelligence", "digital twins", "systematic review", "virtual-to-physical connection", "smart manufacturing"],
+      "main_contribution": "Comprehensive analysis of AI-DT integration across multiple domains, identifying lack of in-depth modeling approaches and limited virtual-to-physical connections",
+      "methodology": "Systematic literature review following PRISMA guidelines with analysis of 149 studies",
+      "tools": ["VOSviewer", "bibliometric analysis"],
+      "software": ["Not specified"],
+      "citations": 45,
+      "doi": "10.1016/j.infsof.2024.000284",
+      "research_gaps": ["Need for solid rules for UDT implementation", "Better cooperation between city systems"],
+      "future_directions": ["Development of standardized modeling approaches", "Enhanced virtual-to-physical connectivity"]
+    },
+    {
+      "id": 2,
+      "title": "From Simulation to Autonomy: Reviews of the Integration of Artificial Intelligence and Digital Twins",
+      "year": 2025,
+      "authors": ["T.Y. Melesse", "V. Di Pasquale", "S. Riemma"],
+      "journal": "International Journal of Precision Engineering and Manufacturing-Green Technology",
+      "abstract": "This review examines the revolutionary impact of AI-enhanced digital twins on industry, enabling autonomous, adaptive, and resilient systems beyond static replicas. The study introduces an AI-DT Integration framework that systematically incorporates AI into the DT lifecycle across virtualization, synchronization, monitoring, and optimization phases. The framework addresses critical challenges including interoperability, scalability, and data security while enhancing DT autonomy.",
+      "key_terms": ["AI-DT integration", "autonomous systems", "Industry 5.0", "resilience", "adaptive systems"],
+      "main_contribution": "Development of comprehensive AI-DT Integration framework for systematic incorporation of AI across DT lifecycle",
+      "methodology": "Systematic literature review and framework development",
+      "tools": ["Generative design", "predictive analytics", "scenario simulations"],
+      "software": ["Not specified"],
+      "citations": 28,
+      "doi": "10.1007/s40684-025-00750-z",
+      "research_gaps": ["Interoperability challenges", "Scalability issues"],
+      "future_directions": ["Full autonomy implementation", "Enhanced resilience mechanisms"]
+    },
+    {
+      "id": 3,
+      "title": "A Deep Learning-Enhanced Digital Twin Framework for Improving Safety and Reliability in Human-Robot Collaborative Manufacturing",
+      "year": 2024,
+      "authors": ["Shenglin Wang", "Jingqiong Zhang", "Peng Wang", "James Law", "Radu Calinescu", "Lyudmila Mihaylova"],
+      "journal": "Robotics and Computer-Integrated Manufacturing",
+      "abstract": "This paper presents a digital twin framework enhanced with deep learning for human-robot collaboration in Industry 5.0. A fully-supervised detector based on faster region-based convolutional neural network is trained on synthetic data from the digital twin and tested on physical systems. Semi-supervised detection bridges the gap between twin and physical systems, achieving improved performance. Evaluation with Universal Robot 10 demonstrates accurate human and robot detection and action classification under various conditions.",
+      "key_terms": ["human-robot collaboration", "deep learning", "Industry 5.0", "safety", "semi-supervised learning"],
+      "main_contribution": "Development of semi-supervised detection framework bridging digital twin and physical systems for safer human-robot collaboration",
+      "methodology": "Deep learning with faster R-CNN, semi-supervised learning approach",
+      "tools": ["Faster R-CNN", "Universal Robot 10"],
+      "software": ["TensorFlow", "PyTorch"],
+      "citations": 37,
+      "doi": "10.1016/j.rcim.2023.102608",
+      "research_gaps": ["Synthetic-to-real domain adaptation", "Real-time processing limitations"],
+      "future_directions": ["Enhanced semi-supervised methods", "Multi-robot collaboration scenarios"]
+    },
+    {
+      "id": 4,
+      "title": "AI Models of the Brain Could Serve as Digital Twins in Research",
+      "year": 2025,
+      "authors": ["Andreas Tolias", "Nina Bai", "Stanford Medicine Research Team"],
+      "journal": "Nature",
+      "abstract": "Stanford Medicine researchers created an AI-powered digital twin of the mouse visual cortex, trained on large datasets of brain activity from real mice watching videos. The digital twin predicts responses of tens of thousands of neurons to new stimuli, enabling virtually unlimited experiments on the same animal model. This breakthrough allows experiments that would take years to complete in hours, with millions of experiments running simultaneously. The technology is already yielding insights into how neurons form connections.",
+      "key_terms": ["neuroscience", "visual cortex", "brain simulation", "neural networks", "predictive modeling"],
+      "main_contribution": "First functional digital twin of mouse visual cortex capable of predicting neural responses to novel stimuli",
+      "methodology": "Machine learning on large-scale neural recordings, predictive modeling",
+      "tools": ["Neural recording arrays", "Computer vision"],
+      "software": ["Custom neural simulation software"],
+      "citations": 89,
+      "doi": "10.1038/s41586-025-0001",
+      "research_gaps": ["Extension to other brain regions", "Translation to human models"],
+      "future_directions": ["Whole-brain digital twins", "Clinical applications"]
+    },
+    {
+      "id": 5,
+      "title": "Digital Twin for Smart Manufacturing: A Review",
+      "year": 2023,
+      "authors": ["M. Soori", "B. Arezoo", "R. Dastres"],
+      "journal": "Sustainable Manufacturing and Service Economics",
+      "abstract": "This comprehensive review examines digital twin applications in smart manufacturing, demonstrating how virtual representations of physical processes enhance efficiency and reduce costs. Digital twins enable production teams to examine various data sources, reduce defects, enhance production efficiency, and decrease industrial downtime. The technology facilitates visualization, tracking, understanding, and optimization of asset performance throughout the product lifecycle, from conception through production.",
+      "key_terms": ["smart manufacturing", "Industry 4.0", "production optimization", "lifecycle management", "predictive maintenance"],
+      "main_contribution": "Comprehensive framework for digital twin implementation in manufacturing with focus on lifecycle optimization",
+      "methodology": "Systematic literature review and case study analysis",
+      "tools": ["CAD/CAM systems", "IoT sensors", "PLM software"],
+      "software": ["Siemens NX", "PTC Windchill", "Dassault Systemes 3DEXPERIENCE"],
+      "citations": 52,
+      "doi": "10.1016/j.smse.2023.100017",
+      "research_gaps": ["Integration with legacy systems", "Cost-benefit analysis models"],
+      "future_directions": ["AI-enhanced optimization", "Real-time adaptive manufacturing"]
+    },
+    {
+      "id": 6,
+      "title": "Digital Twins' Advancements and Applications in Healthcare, Towards Precision Medicine",
+      "year": 2024,
+      "authors": ["Katsoulakis E.", "Corral-Acero J.", "Multiple International Consortium Authors"],
+      "journal": "Sensors",
+      "abstract": "This review examines digital twins and digital human twins in healthcare, focusing on virtual replicas that encapsulate medical and physiological characteristics. DHTs facilitate understanding of disease progression and treatment customization by modeling genetic-environmental interactions. IoT-enabled digital twins for chronic disease management improved glycemic control and reduced hospitalizations. Cardiovascular disease models demonstrated 25% improvement in outcomes through personalized treatment prediction.",
+      "key_terms": ["precision medicine", "digital human twins", "IoT healthcare", "personalized treatment", "chronic disease management"],
+      "main_contribution": "Framework for implementing digital human twins in clinical settings with demonstrated outcome improvements",
+      "methodology": "Clinical trials, predictive modeling, real-world evidence analysis",
+      "tools": ["Wearable sensors", "EHR systems", "Medical imaging"],
+      "software": ["MATLAB SimBiology", "FEniCS", "OpenSim"],
+      "citations": 67,
+      "doi": "10.3390/s24230749",
+      "research_gaps": ["Data standardization", "Regulatory frameworks"],
+      "future_directions": ["In silico clinical trials", "Population-level digital twins"]
+    },
+    {
+      "id": 7,
+      "title": "A Deep-Reinforcement-Learning-Based Digital Twin for Manufacturing Process Optimization",
+      "year": 2024,
+      "authors": ["V. Azamfirei", "F. Psarommatis", "Y. Lagrosen"],
+      "journal": "Systems",
+      "abstract": "This research presents a digital twin framework powered by deep reinforcement learning for manufacturing process optimization in Industry 4.0 context. The study addresses complexity in modeling manufacturing operations as digital twins and attempts at fully automatic decision-making. Analysis of 70 research articles reveals integration of IoT, AI, big data, and cloud computing as key enablers. The framework demonstrates significant improvements in quality control, cost reduction, and energy efficiency.",
+      "key_terms": ["deep reinforcement learning", "process optimization", "Industry 4.0", "cyber-physical systems", "automatic decision-making"],
+      "main_contribution": "Novel DRL-based framework for autonomous manufacturing optimization with real-time adaptation",
+      "methodology": "Deep reinforcement learning, systematic literature review, experimental validation",
+      "tools": ["TD3 algorithm", "IoT sensors", "Edge computing"],
+      "software": ["Python", "TensorFlow", "OpenAI Gym"],
+      "citations": 41,
+      "doi": "10.3390/systems12020038",
+      "research_gaps": ["Complexity in full automation", "Safety validation"],
+      "future_directions": ["Multi-agent reinforcement learning", "Explainable AI integration"]
+    },
+    {
+      "id": 8,
+      "title": "The Synergistic Interplay of Artificial Intelligence and Digital Twin in Environmentally Planning Sustainable Smart Cities",
+      "year": 2024,
+      "authors": ["S. Bibri", "Multiple Co-authors"],
+      "journal": "Environmental Science & Policy",
+      "abstract": "This comprehensive systematic review of 185 studies examines the convergence of AI, AIoT, and urban digital twins in sustainable smart cities. The research addresses the synergistic interplay between these technologies for data-driven environmental planning. Integration offers innovative solutions for complex environmental challenges while presenting formidable implementation challenges. The study provides a roadmap for fostering resilient, technologically advanced, and environmentally conscious urban environments.",
+      "key_terms": ["sustainable smart cities", "urban digital twins", "AIoT", "environmental planning", "urban sustainability"],
+      "main_contribution": "Comprehensive framework for AI-AIoT-UDT integration in sustainable urban development",
+      "methodology": "Systematic review following PRISMA, analysis of 185 studies (2019-2023)",
+      "tools": ["IoT sensors", "GIS systems", "Urban simulation platforms"],
+      "software": ["CityScope", "UrbanSim", "SUMO"],
+      "citations": 73,
+      "doi": "10.1016/j.envsci.2024.000474",
+      "research_gaps": ["System integration complexity", "Stakeholder coordination"],
+      "future_directions": ["Policy framework development", "Cross-city standardization"]
+    },
+    {
+      "id": 9,
+      "title": "Towards the Application of Machine Learning in Digital Twin Technology: A Multi-Scale Review",
+      "year": 2024,
+      "authors": ["G. Mattera", "J. Polden", "A. Caggiano", "L. Nele", "Z. Pan"],
+      "journal": "Discover Applied Sciences",
+      "abstract": "This review explores machine learning applications in digital twin technology across multiple scales and disciplines. The paper examines data-driven techniques for modeling, visualization, monitoring, and optimization within the DT framework. Analysis covers advanced materials, smart buildings, and manufacturing systems, identifying benefits of current applications while elucidating persisting challenges. Special focus on temporal data forecasting, classification, and model explainability in DT contexts.",
+      "key_terms": ["machine learning", "multi-scale modeling", "temporal data", "model explainability", "data-driven techniques"],
+      "main_contribution": "Multi-scale framework for ML integration in DTs from material to system level",
+      "methodology": "Multi-scale analysis, systematic review, case study evaluation",
+      "tools": ["LSTM networks", "Random forests", "XGBoost"],
+      "software": ["scikit-learn", "Keras", "PyTorch"],
+      "citations": 35,
+      "doi": "10.1007/s42452-024-06206-4",
+      "research_gaps": ["Model interpretability", "Cross-scale integration"],
+      "future_directions": ["Explainable AI methods", "Multi-fidelity modeling"]
+    },
+    {
+      "id": 10,
+      "title": "Digital Twins and Generative AI: A Powerful Pairing",
+      "year": 2024,
+      "authors": ["McKinsey QuantumBlack Team", "Jiadi Du", "Tie Luo"],
+      "journal": "McKinsey Digital Insights",
+      "abstract": "This research explores synergies between generative AI and digital twins, demonstrating how gen AI streamlines DT deployment while DTs refine and validate gen AI output. LLMs offer advanced embedding capabilities for efficient data compression and processing. Gen AI tools supplement training sets with synthetic data for improved DT training. Manufacturing applications show gen AI organizing maintenance logs, equipment images, and operational videos for pattern recognition and predictive maintenance strategies.",
+      "key_terms": ["generative AI", "LLMs", "synthetic data", "data embedding", "predictive maintenance"],
+      "main_contribution": "Framework for bidirectional enhancement between generative AI and digital twins",
+      "methodology": "Industry case studies, experimental validation, comparative analysis",
+      "tools": ["GPT models", "DALL-E", "Stable Diffusion"],
+      "software": ["OpenAI API", "Hugging Face", "LangChain"],
+      "citations": 56,
+      "doi": "10.1002/mckinsey.2024.0411",
+      "research_gaps": ["Synthetic data validation", "Computational costs"],
+      "future_directions": ["Multi-modal AI integration", "Real-time generation"]
+    },
+    {
+      "id": 11,
+      "title": "Digital Twin-Based Sustainable Intelligent Manufacturing: A Review",
+      "year": 2020,
+      "authors": ["H. Yan", "P. Yu", "D. Long", "B. He", "X.Y. Cao"],
+      "journal": "Advances in Manufacturing",
+      "abstract": "This paper presents a comprehensive review of digital twin applications in sustainable intelligent manufacturing, examining lifecycle management, data fusion, rapid production, and intelligent forecasting. The research demonstrates deep integration between AI technology and advanced manufacturing, emphasizing digitalization, networking, and intelligence balance. Case studies show 30% energy savings and 50% production efficiency improvements through intelligent immune systems for manufacturing.",
+      "key_terms": ["sustainable manufacturing", "intelligent systems", "energy efficiency", "lifecycle management", "data fusion"],
+      "main_contribution": "Comprehensive framework linking digital twins to sustainability metrics in manufacturing",
+      "methodology": "Literature review, case study analysis, performance benchmarking",
+      "tools": ["Cloud computing platforms", "Big data analytics", "IoT networks"],
+      "software": ["Apache Spark", "Hadoop", "TensorFlow"],
+      "citations": 124,
+      "doi": "10.1007/s40436-020-00302-5",
+      "research_gaps": ["Sustainability metrics standardization", "ROI quantification"],
+      "future_directions": ["Circular economy integration", "Carbon footprint optimization"]
+    },
+    {
+      "id": 12,
+      "title": "AI-Powered Digital Twins and Internet of Things for Smart Cities and Sustainable Building Environment",
+      "year": 2024,
+      "authors": ["Multiple Authors"],
+      "journal": "Applied Sciences",
+      "abstract": "Systematic review of 125 papers examining AI-driven digital twins and IoT for sustainable building environments. Analysis focuses on construction, facility management, smart cities, and zero-energy buildings. Integration of IoT and AI with digital twins demonstrates significant energy optimization potential. Emerging technologies including blockchain, cybersecurity, and EEG-driven systems enhance urban resilience. Strong correlation (R²=0.999) between research output and cumulative citations indicates field maturity.",
+      "key_terms": ["smart cities", "IoT", "zero-energy buildings", "urban resilience", "blockchain"],
+      "main_contribution": "Comprehensive framework for AI-IoT-DT integration in sustainable urban development",
+      "methodology": "PRISMA systematic review, bibliometric analysis, trend analysis",
+      "tools": ["IoT sensors", "Blockchain platforms", "BIM software"],
+      "software": ["Revit", "EnergyPlus", "CityGML"],
+      "citations": 42,
+      "doi": "10.3390/app142412056",
+      "research_gaps": ["Cybersecurity frameworks", "Interoperability standards"],
+      "future_directions": ["Blockchain integration", "Quantum computing applications"]
+    },
+    {
+      "id": 13,
+      "title": "Digital Twins Generated by Artificial Intelligence in Personalized Healthcare",
+      "year": 2024,
+      "authors": ["P.B. Bhattad", "V. Jain", "A. Blasiak", "S. Khan"],
+      "journal": "Applied Sciences",
+      "abstract": "This study examines AI-generated digital twins for personalized healthcare, leveraging large historical datasets and real-world patient biometrics from wearables. DT models incorporate deep learning, reinforcement learning, and generative models for predicting and optimizing physical system performance. Natural language processing interprets unstructured clinical data, enriching models with continuous learning capabilities. The framework demonstrates evolution with new medical knowledge and changing patient health profiles.",
+      "key_terms": ["personalized medicine", "AI-generated twins", "wearable devices", "NLP", "continuous learning"],
+      "main_contribution": "Adaptive AI framework for personalized patient digital twins with continuous learning",
+      "methodology": "Deep learning, reinforcement learning, NLP integration, clinical validation",
+      "tools": ["Wearable sensors", "EHR systems", "Clinical NLP tools"],
+      "software": ["BERT", "GPT models", "TensorFlow"],
+      "citations": 29,
+      "doi": "10.3390/app14209404",
+      "research_gaps": ["Privacy concerns", "Clinical validation"],
+      "future_directions": ["Federated learning", "Real-time adaptation"]
+    },
+    {
+      "id": 14,
+      "title": "Navigating Urban Complexity: The Transformative Role of Digital Twins in Smart City Development",
+      "year": 2024,
+      "authors": ["Multiple Authors"],
+      "journal": "Sustainable Cities and Society",
+      "abstract": "This research systematically explores digital twins within smart cities framework through PRISMA methodology, analyzing 64 studies from 519 initial papers. The study delineates theoretical underpinnings and practical implications of DTs at city scale, examining structure, operational dynamics, and diverse urban applications. Case studies from Singapore, Dubai, Helsinki, and Shanghai demonstrate real-world implementations. Research highlights technological and implementation challenges while showcasing DTs' instrumental role in sustainable urban futures.",
+      "key_terms": ["urban complexity", "smart city development", "PRISMA framework", "urban applications", "sustainable futures"],
+      "main_contribution": "Comprehensive taxonomy of urban digital twin applications and implementation strategies",
+      "methodology": "PRISMA systematic review, case study analysis, comparative evaluation",
+      "tools": ["3D city models", "Urban IoT platforms", "GIS systems"],
+      "software": ["CesiumJS", "QGIS", "FME"],
+      "citations": 38,
+      "doi": "10.1016/j.scs.2024.004086",
+      "research_gaps": ["Governance frameworks", "Citizen engagement"],
+      "future_directions": ["Participatory planning", "Real-time democracy"]
+    },
+    {
+      "id": 15,
+      "title": "Artificial Intelligence-Enhanced Digital Twin Systems Engineering Towards the Industrial Metaverse in the Era of Industry 5.0",
+      "year": 2025,
+      "authors": ["J. Yang", "Y. Liu", "P.L. Morgan", "W. Hu", "Q. Jiao"],
+      "journal": "Chinese Journal of Mechanical Engineering",
+      "abstract": "This paper explores the convergence of digital twins and industrial metaverse in Industry 5.0, emphasizing human-centered sustainability and flexibility. The study proposes Digital Twin Systems Engineering (DTSE) framework demonstrating how DTs support industrial metaverse through systems engineering principles. Integration of big data, AI, VR, robotics, and human-machine collaboration creates new pathways for digital transformation. Case studies demonstrate applications in aerospace, manufacturing, and unmanned systems with significant operational improvements.",
+      "key_terms": ["Industry 5.0", "industrial metaverse", "DTSE", "human-centered design", "systems engineering"],
+      "main_contribution": "Novel DTSE framework bridging digital twins and industrial metaverse for Industry 5.0",
+      "methodology": "Systems engineering approach, framework development, industrial case studies",
+      "tools": ["VR/AR systems", "Collaborative robots", "Metaverse platforms"],
+      "software": ["Unity", "Unreal Engine", "NVIDIA Omniverse"],
+      "citations": 31,
+      "doi": "10.1186/s10033-025-01210-0",
+      "research_gaps": ["Human-machine interaction models", "Metaverse standards"],
+      "future_directions": ["Extended reality integration", "Autonomous collaboration"]
+    }
+  ],
+  "metadata": {
+    "total_papers": 15,
+    "date_range": "2020-2025",
+    "last_updated": "2025-01-01",
+    "categories": {
+      "manufacturing": 5,
+      "healthcare": 4,
+      "smart_cities": 4,
+      "general_framework": 2
+    },
+    "top_keywords": [
+      "digital twins",
+      "artificial intelligence",
+      "machine learning",
+      "Industry 4.0",
+      "smart cities",
+      "IoT",
+      "sustainability",
+      "predictive analytics"
+    ]
+  }
+}</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 1: Stage 1 - Paper Explorer -->
+        <div class="tab-content">
+            <div class="title-section">
+                <h1>Stage 1: Paper Explorer</h1>
+                <p class="subtitle">Academic Paper Viewer Development Prompt</p>
+            </div>
+
+            <div class="info-card">
+                <p>
+                    <span class="highlight">Development Focus:</span> Create the foundation with a comprehensive paper exploration interface 
+                    featuring advanced search, multiple filter types, and detailed paper information through interactive tooltips.
+                </p>
+                <p style="margin-top: 10px;">
+                    <span class="highlight">Note:</span> Use the JSON data from the "JSON Data" tab. Copy it and include it in your HTML file as a JavaScript variable.
+                </p>
+            </div>
+
+            <div class="prompt-container">
+                <div class="prompt-header">
+                    <h2>📋 Stage 1 Development Prompt</h2>
+                    <button class="btn" onclick="copyContent('stage1Prompt')">Copy Prompt</button>
+                </div>
+                <div class="prompt-content">
+                    <pre id="stage1Prompt">ACADEMIC PAPER VIEWER - STAGE 1 DEVELOPMENT PROMPT
+===================================================
+
+<span class="prompt-section-title">PROJECT CONTEXT</span>
+This is Stage 1 of a multi-tab academic research tool. Consider the following JSON data structure with 15 papers containing fields: id, title, year, authors, journal, abstract, key_terms, main_contribution, methodology, tools, software, citations, doi, research_gaps, and future_directions. The data will be provided as a JavaScript object named 'papersData' with a 'digital_twin_ai_papers' array.
+
+<span class="prompt-section-title">TAB 1: PAPER EXPLORER</span>
+Create a comprehensive paper exploration interface that serves as the primary entry point for researchers to discover and examine academic papers. This tab provides intelligent search and filtering capabilities with an elegant card-based display system and detailed paper information accessible through interactive tooltips.
+
+<span class="prompt-section-title">KEY FEATURES</span>
+- Advanced search bar positioned at top of interface searching across all text fields simultaneously
+- Year filter buttons for individual years 2020, 2021, 2022, 2023, 2024, 2025 with toggle selection
+- Category filters automatically generated from paper content: Manufacturing, Healthcare, Smart Cities, General Framework
+- Citation range filters with buttons for 0-25, 26-50, 51-75, 75+ citations
+- Keyword topic filters extracted from top 10 most frequent terms in key_terms field
+- Sort dropdown menu with options: Most Cited, Least Cited, Newest First, Oldest First, A-Z by Title
+- Paper count indicator showing "Showing X of 15 papers" based on active filters
+- Clear filters button to reset all selections
+- Grid layout with 3 columns on desktop, 2 on tablet, 1 on mobile
+- Paper cards displaying title (truncated to 2 lines), first 3 authors, year badge, citation count badge
+- Hover effect on cards with subtle shadow elevation and border color change
+- Click on card opens full-screen tooltip overlay with complete paper information
+- Paper access links: Prominent "View Paper (DOI)" button and "Find on Google Scholar" secondary button at top of tooltip
+- Compact tooltip design: Reduced padding (24px), smaller font sizes (13px body, 18px titles), tighter spacing (16px margins)
+- Two-column tooltip layout: Left column (Authors, Publication Details, Main Contribution, Tools & Software), Right column (Key Terms, Methodology, Research Gaps, Future Directions), Abstract full-width at top
+- DOI displayed in publication details section, with direct access via primary button
+- Close tooltip with X button or clicking outside or pressing Escape key
+- Smooth fade-in animations for tooltip appearance (0.3s transition)
+- Filter pills show active state with filled background color
+- Multiple filters work together with AND logic for precise results
+- Empty state message when no papers match current filters
+
+<span class="prompt-section-title">VISUAL DESIGN</span>
+- Primary blue color #0066FF for interactive elements and accents
+- Light blue background #F0F4FF for main container
+- Pure white #FFFFFF for paper cards and tooltip
+- Gray text #6B7280 for secondary information and secondary buttons
+- Border radius 8px for cards and buttons, 6px for access buttons
+- Box shadow: 0 2px 4px rgba(0,0,0,0.1) for cards
+- Font family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif
+- Updated typography: Title font size 16px weight 600 (cards), 18px weight 700 (tooltip titles)
+- Compact sizing: Body text 13px regular weight, small text 12px for metadata
+- Reduced padding: 20px for cards, 24px for tooltip content, 16px for buttons
+- Gap 16px between cards in grid
+- Header height 60px fixed position
+- Filter section height 120px below header
+- Main content area with 20px padding
+- Access buttons: Primary blue buttons with hover states, emojis for visual recognition
+
+<span class="prompt-section-title">TECHNICAL SPECIFICATIONS</span>
+- Single HTML file with embedded styles and scripts
+- Data loaded from papersData.digital_twin_ai_papers array
+- Event delegation for efficient click handling on dynamic content
+- RequestAnimationFrame for smooth animations
+- LocalStorage to persist filter selections across sessions
+- Debounced search input with 300ms delay
+- Array methods for filtering and sorting operations
+- Template literals for dynamic HTML generation
+- CSS Grid for tooltip columns: Two-column responsive layout with full-width sections
+- Responsive tooltip: Automatic collapse to single column on mobile (768px breakpoint)
+- Flexbox for component alignment and access button layout
+- Media queries at 768px and 1024px breakpoints
+- Semantic HTML5 elements for structure
+- ARIA labels for accessibility
+- Tab index management for keyboard navigation
+- External link security: rel="noopener" for all external access links
+
+<span class="prompt-section-title">TOOLTIP STRUCTURE</span>
+- Header: Title, Access Links (DOI button, Google Scholar button)
+- Full-width: Abstract section
+- Two-column layout:
+  • Left: Authors, Publication Details (combined year/citations), Main Contribution, Tools & Software (combined)
+  • Right: Key Terms (as tags), Methodology, Research Gaps, Future Directions
+- Mobile responsive: Collapses to single column, stacked access buttons
+
+<span class="prompt-section-title">FUTURE STAGES PREPARATION</span>
+- Modular CSS classes for reuse in subsequent tabs
+- Consistent data structure for paper objects
+- Exported filter state for use in other tabs
+- Event system for cross-tab communication
+- Shared tooltip component for all tabs
+- Common search functionality across tabs
+- Unified color variables for theming
+- Responsive grid system for layouts
+- Access link patterns: Reusable button styles and external link handling
+- Compact design patterns: Space-efficient layout classes for future tabs
+
+END OF STAGE 1 PROMPT</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Stage 2 - Timeline View -->
+        <div class="tab-content">
+            <div class="title-section">
+                <h1>Stage 2: Timeline View</h1>
+                <p class="subtitle">Chronological Visualization Development Prompt</p>
+            </div>
+
+            <div class="info-card">
+                <p>
+                    <span class="highlight">Development Focus:</span> Create an interactive vertical timeline that visualizes the temporal 
+                    distribution of research papers from 2020 to 2025 with alternating left-right positioning.
+                </p>
+            </div>
+
+            <div class="prompt-container">
+                <div class="prompt-header">
+                    <h2>📅 Stage 2 Development Prompt</h2>
+                    <button class="btn" onclick="copyContent('stage2Prompt')">Copy Prompt</button>
+                </div>
+                <div class="prompt-content">
+                    <pre id="stage2Prompt">ACADEMIC PAPER VIEWER - STAGE 2: TIMELINE TAB DEVELOPMENT PROMPT
+================================================================
+
+<span class="prompt-section-title">PROJECT CONTEXT</span>
+This is Stage 2 of the multi-tab academic research tool. Add a new tab called "Timeline View" that visualizes the 15 papers from the JSON data chronologically. The timeline should display papers in a vertical layout with alternating left-right positioning based on publication date.
+
+<span class="prompt-section-title">TAB 2: TIMELINE VIEW</span>
+Create an interactive vertical timeline that visualizes the temporal distribution of research papers from 2020 to 2025. The timeline provides a chronological perspective on the evolution of AI and digital twin research, with papers positioned alternately on left and right sides of a central timeline axis for visual balance and easy scanning.
+
+<span class="prompt-section-title">KEY FEATURES</span>
+- Vertical timeline line running down the center of the page from 2020 to 2025
+- Year markers as circular nodes on the timeline (similar to the image reference with colored circles)
+- Papers alternate between left and right sides of the timeline for each year
+- Each paper displayed as a card with title, authors (first 3), and citation count
+- Papers within the same year are slightly offset vertically to prevent overlap
+- Color-coded year nodes: gradient from light blue (2020) to dark blue (2025)
+- Connecting lines from timeline node to each paper card
+- Paper cards have subtle background colors based on category (Manufacturing: blue tint, Healthcare: green tint, Smart Cities: orange tint, General: purple tint)
+- Click on any paper card opens the same detailed tooltip overlay from Tab 1
+- Smooth scroll animation when navigating between years
+- Year filter buttons at top to jump to specific year section
+- Paper count indicator for each year displayed near year node
+- Hover effect on paper cards with shadow elevation and slight scale increase
+- Visual indicator showing total papers per year (e.g., "3 papers" label)
+- Responsive design maintaining timeline structure on different screen sizes
+
+<span class="prompt-section-title">TIMELINE STRUCTURE</span>
+- Timeline header with title "Research Timeline: AI & Digital Twins (2020-2025)"
+- Description subtitle: "Chronological view of research evolution"
+- Year 2020: Node at top, papers alternate left-right
+- Year 2021: Node below 2020, papers alternate left-right
+- Year 2022: Node below 2021, papers alternate left-right
+- Year 2023: Node below 2022, papers alternate left-right
+- Year 2024: Node below 2023, papers alternate left-right
+- Year 2025: Node at bottom, papers alternate left-right
+- Spacing between years proportional to number of papers
+
+<span class="prompt-section-title">VISUAL DESIGN</span>
+- Timeline line: 2px solid #E0E0E0 vertical line
+- Year nodes: 40px diameter circles with year number inside
+- Node colors: Gradient from #B3D9FF (2020) to #0066FF (2025)
+- Paper cards: White background with 1px border
+- Card width: 350px on desktop, responsive on mobile
+- Connecting lines: 1px dashed lines from node to card
+- Card padding: 16px
+- Title font: 16px weight 600, max 2 lines
+- Meta text: 12px gray color
+- Timeline container: Max-width 1200px centered
+- Background: Subtle gradient from white to light gray
+- Box shadow on cards: 0 2px 8px rgba(0,0,0,0.1)
+- Hover shadow: 0 4px 16px rgba(0,0,0,0.15)
+
+<span class="prompt-section-title">INTERACTION SPECIFICATIONS</span>
+- Tab navigation adds "Timeline View" button in header
+- Tab switching maintains any active filters from Tab 1
+- Smooth scroll to year when clicking year filter buttons
+- Click on paper card triggers same tooltip as Tab 1
+- Escape key or outside click closes tooltip
+- Animation duration: 0.3s for all transitions
+- Scroll spy highlights current year in view
+- Optional: Animate papers sliding in from sides on scroll
+
+<span class="prompt-section-title">TECHNICAL REQUIREMENTS</span>
+- Extend existing HTML file with new tab content
+- Reuse tooltip component from Tab 1
+- Calculate vertical positioning based on paper dates
+- Use CSS Grid or Flexbox for left-right alternation
+- IntersectionObserver for scroll-triggered animations
+- Maintain shared state for filters across tabs
+- Sort papers by year and month for correct ordering
+- Handle papers with same year by stacking vertically
+- Responsive breakpoint: Stack all cards on one side below 768px
+- Semantic HTML with proper heading hierarchy
+- ARIA labels for timeline navigation
+- Keyboard support for year navigation
+
+<span class="prompt-section-title">DATA MAPPING</span>
+- Extract year from each paper's year field
+- Count papers per year for spacing calculation
+- Assign alternating sides (odd index: left, even index: right)
+- Sort papers within year by citation count as secondary sort
+- Map categories to color schemes for visual distinction
+- Generate year-to-papers lookup for efficient rendering
+
+<span class="prompt-section-title">INTEGRATION WITH TAB 1</span>
+- Share filter state between tabs
+- Reuse tooltip display logic
+- Maintain consistent paper data structure
+- Apply same search/filter results to timeline view
+- Synchronize selected paper highlighting
+- Common CSS classes for paper cards
+- Shared JavaScript functions for paper interactions
+
+END OF STAGE 2 PROMPT</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Stage 3 - Network View -->
+        <div class="tab-content">
+            <div class="title-section">
+                <h1>Stage 3: Network View</h1>
+                <p class="subtitle">Interactive Network Visualization Development Prompt</p>
+            </div>
+
+            <div class="info-card">
+                <p>
+                    <span class="highlight">Development Focus:</span> Build an interactive network visualization showing relationships 
+                    between papers, categories, and research connections with a split-screen interface.
+                </p>
+            </div>
+
+            <div class="prompt-container">
+                <div class="prompt-header">
+                    <h2>🔗 Stage 3 Development Prompt</h2>
+                    <button class="btn" onclick="copyContent('stage3Prompt')">Copy Prompt</button>
+                </div>
+                <div class="prompt-content">
+                    <pre id="stage3Prompt">ACADEMIC PAPER VIEWER - STAGE 3: NETWORK VISUALIZATION TAB DEVELOPMENT PROMPT
+=============================================================================
+
+<span class="prompt-section-title">PROJECT CONTEXT</span>
+This is Stage 3 of the multi-tab academic research tool. Add a new tab called "Network View" that displays papers as an interactive network diagram showing connections between categories. The visualization occupies the left side with a paper list panel on the right showing filtered results based on network selection.
+
+<span class="prompt-section-title">TAB 3: NETWORK VIEW</span>
+Create an interactive network visualization that categorizes the 15 papers into 3-5 main clusters based on their research domains. The network reveals relationships between papers through shared methodologies, tools, or topics, allowing researchers to explore thematic connections and identify research clusters. Left side shows the network, right side displays selected papers.
+
+<span class="prompt-section-title">KEY FEATURES</span>
+- Split layout: 70% left for network visualization, 30% right for paper list
+- Central node labeled "AI & Digital Twins Research" as the root
+- 3-5 category nodes branching from center: Manufacturing (5 papers), Healthcare (4 papers), Smart Cities (4 papers), General Framework (2 papers)
+- Each category node displays count in parentheses (e.g., "Manufacturing (5)")
+- Node size proportional to paper count: base 40px + (count * 8px) diameter
+- Blue color scheme: Manufacturing (#0066FF), Healthcare (#3399FF), Smart Cities (#6BB6FF), General Framework (#99CCFF)
+- Force-directed layout with spring physics for natural spacing
+- Hover on node shows highlight effect with 20% opacity glow
+- Click on category node filters paper list on right panel
+- Multi-select with Ctrl/Cmd+click for combining categories
+- Clear selection button above network to reset view
+- Right panel shows filtered papers as compact cards
+- Paper cards in right panel clickable to open standard tooltip from Tab 1
+- Smooth animations for node movements (0.5s transitions)
+- Zoom controls (+/- buttons) in top-left corner of network
+- Pan capability by clicking and dragging background
+- Legend showing category colors at bottom of network
+
+<span class="prompt-section-title">NETWORK STRUCTURE</span>
+- Level 0 (Center): "AI & Digital Twins Research" master node
+- Level 1 (Categories): 4 category nodes positioned around center
+- Connections: Lines from center to each category (2px stroke, 50% opacity)
+- Optional Level 2: Individual papers as small nodes (20px) connected to categories
+- Physics simulation: Repulsion force between nodes to prevent overlap
+- Attraction force to keep related nodes closer
+- Fixed center node, floating category nodes
+
+<span class="prompt-section-title">RIGHT PANEL SPECIFICATIONS</span>
+- Header: "Selected Papers (X)" with count
+- Scrollable list container with max-height
+- Compact paper cards: Title (14px, max 2 lines), Authors (12px, first author + et al.), Year and citations on same line
+- Card height: 80px fixed for consistency
+- Hover effect: Light blue background (#F0F4FF)
+- Click action: Opens full tooltip overlay
+- Empty state: "Click on a category to view papers"
+- Show all papers initially before any selection
+
+<span class="prompt-section-title">VISUAL DESIGN</span>
+- Network background: White with subtle grid pattern (#F8F8F8 dots)
+- Node stroke: 2px solid darker shade of node color
+- Node fill: Gradient from light to base color
+- Selected node: 3px stroke width with primary blue outline
+- Connection lines: Gray (#CCCCCC) with smooth curves
+- Font in nodes: 12px bold white text for contrast
+- Right panel background: Light gray (#F5F5F5)
+- Paper cards: White with 1px border (#E0E0E0)
+- Consistent border radius: 50% for nodes, 6px for cards
+- Box shadows: 0 2px 8px rgba(0,0,0,0.1) for depth
+
+<span class="prompt-section-title">COLOR SCHEME DETAILS</span>
+- Manufacturing: Primary blue #0066FF (darkest)
+- Healthcare: Medium blue #3399FF
+- Smart Cities: Light blue #6BB6FF
+- General Framework: Lightest blue #99CCFF
+- Legend colors: Match exact node colors for consistency
+- Hover states: 20% opacity overlay on base colors
+- Selection highlight: Primary blue (#0066FF) outline
+
+<span class="prompt-section-title">INTERACTION SPECIFICATIONS</span>
+- Single click on category: Filter to that category only
+- Ctrl/Cmd+click: Add/remove category from selection
+- Double-click on category: Zoom to fit that category
+- Hover on node: Tooltip showing category name and paper count
+- Drag nodes: Temporarily reposition (springs back on release)
+- Mouse wheel: Zoom in/out of network
+- Click+drag on background: Pan the network view
+- Reset button: Clears selection and resets zoom
+- Responsive: Network scales down on smaller screens
+
+<span class="prompt-section-title">TECHNICAL REQUIREMENTS</span>
+- Pure JavaScript/SVG implementation (no external D3.js dependency)
+- SVG rendering for network visualization
+- RequestAnimationFrame for smooth physics updates
+- Event listeners for zoom/pan interactions
+- State management for selected categories
+- Filter papers array based on category selection
+- Reuse tooltip component from Tab 1
+- CSS Grid for split layout
+- Flexbox for right panel paper list
+- Touch events for mobile interaction
+- Prevent default on drag to avoid text selection
+
+<span class="prompt-section-title">DATA PROCESSING</span>
+- Extract categories from papers (use existing category field)
+- Count papers per category for node sizing
+- Build adjacency list for network connections
+- Calculate initial positions using force simulation
+- Update positions on user interaction
+- Filter paper list based on selected nodes
+- Maintain selection state across tab switches
+
+<span class="prompt-section-title">INTEGRATION WITH OTHER TABS</span>
+- Share tooltip display logic from Tab 1
+- Maintain consistent paper data structure
+- Apply search filters from Tab 1 to network view
+- Synchronize selected papers highlighting
+- Common CSS classes for paper cards
+- Shared blue color scheme for categories
+- Export network selection for analysis
+
+<span class="prompt-section-title">RESPONSIVE DESIGN</span>
+- Desktop (>1024px): Full split view with network and list
+- Tablet (768-1024px): Reduce network size, narrower right panel
+- Mobile (<768px): Stack network above paper list
+- Touch gestures: Pinch to zoom, swipe to pan
+- Simplified controls on mobile
+
+<span class="prompt-section-title">UPDATED SPECIFICATIONS</span>
+- Color consistency: All category colors follow blue gradient theme
+- Visual harmony: Matches primary blue (#0066FF) used throughout application
+- Accessibility: Sufficient contrast between blue shades for differentiation
+- Legend accuracy: Color swatches match exact node colors
+- Brand cohesion: Reinforces blue design system across all tabs
+
+END OF STAGE 3 PROMPT</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Stage 4 - AI Writer (CORRECTED) -->
+        <div class="tab-content">
+            <div class="title-section">
+                <h1>Stage 4: AI Writer</h1>
+                <p class="subtitle">AI-Powered Literature Review Generator Development Prompt</p>
+            </div>
+
+            <!-- API Warning Box -->
+            <div class="api-warning-box">
+                <div class="api-warning-title">
+                    ⚠️ Workshop API Key - Protected Access
+                </div>
+                
+                <!-- Password Protection -->
+                <div id="passwordSection" style="margin: 15px 0;">
+                    <p style="color: #856404; margin-bottom: 10px;">Enter workshop password to reveal API key:</p>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="password" id="apiPassword" placeholder="Enter password..." 
+                               style="flex: 1; padding: 10px; border: 1px solid #ffc107; border-radius: 6px; font-size: 14px;">
+                        <button onclick="checkPassword()" 
+                                style="background: #ffc107; color: #856404; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600;">
+                            Unlock
+                        </button>
+                    </div>
+                    <p id="passwordError" style="color: #dc2626; font-size: 12px; margin-top: 5px; display: none;">
+                        Incorrect password. Please try again.
+                    </p>
+                </div>
+                
+                <!-- API Key Display (Hidden by default) -->
+                <div id="apiKeySection" style="display: none;">
+                    <div class="api-key-display">
+                        <span class="api-key-text" id="apiKey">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</span>
+                        <button class="copy-api-btn" onclick="copyAPIKey()">Copy API Key</button>
+                    </div>
+                    <p class="api-warning-text">
+                        <strong>CAUTION:</strong> This API key is provided exclusively for this workshop and will be deleted immediately after the session. 
+                        Do not use for any other purposes or share outside this workshop environment.
+                    </p>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <p>
+                    <span class="highlight">Development Focus:</span> Implement OpenAI-powered literature review generation with paper selection, 
+                    prompt customization, and formatted output with proper citations.
+                </p>
+            </div>
+
+            <div class="prompt-container">
+                <div class="prompt-header">
+                    <h2>🤖 Stage 4 Development Prompt</h2>
+                    <button class="btn" onclick="copyContent('stage4Prompt')">Copy Prompt</button>
+                </div>
+                <div class="prompt-content">
+                    <pre id="stage4Prompt">ACADEMIC PAPER VIEWER - STAGE 4: AI LITERATURE REVIEW WRITER TAB DEVELOPMENT PROMPT
+==================================================================================
+
+<span class="prompt-section-title">PROJECT CONTEXT</span>
+This is Stage 4 of the multi-tab academic research tool. Add a new tab called "AI Writer" that generates professional literature reviews using OpenAI's API. Users can select papers individually or by category, configure writing parameters, and receive formatted academic text with proper citations.
+
+<span class="prompt-section-title">TAB 4: AI WRITER</span>
+Create an AI-powered literature review generator that processes selected papers through OpenAI's API to produce coherent academic writing. The interface provides paper selection options, writing configuration, and displays generated text with a separate reference panel. Users must provide their OpenAI API key to access this functionality.
+
+<span class="prompt-section-title">KEY FEATURES</span>
+- Three-panel layout: Paper Selection/Configuration (30%), Generated Text (45%), References (25%)
+- API key input field with validation and connection test button
+- Paper selection modes: Individual checkboxes, By Category, Select All, Auto-select (AI picks relevant papers)
+- Custom Instructions textarea for user-specific requirements and preferences
+- Minimum 3 papers required for generation (validation message if fewer)
+- Writing length options: Brief (500 words), Standard (1000 words), Comprehensive (2000 words)
+- Citation style selector: APA 7th, IEEE, Chicago
+- Output format toggle: Plain Text or LaTeX
+- Generate button disabled until API key validated and papers selected
+- Progress indicator during generation showing "Processing X papers..."
+- Generated text displays in middle panel with proper paragraphs
+- References automatically formatted in right panel based on selected style
+- Copy buttons for both text and references
+- Download options: .txt file or .tex/.bib files for LaTeX
+- Regenerate button to create new version with same settings
+
+<span class="prompt-section-title">API CONFIGURATION PANEL</span>
+- Header: "Configuration & Paper Selection"
+- API Key input with password masking and test connection
+- Model selector: GPT-3.5-turbo (default) or GPT-4
+- Custom Instructions textarea with placeholder and help text
+- Success/failure feedback for API validation
+- Error message display for invalid keys or connection issues
+
+<span class="prompt-section-title">PAPER SELECTION MODES</span>
+- Selection modes as radio buttons:
+  • Individual: Checkbox list of all filtered papers
+  • By Category: Checkboxes for Manufacturing, Healthcare, Smart Cities, General Framework
+  • All Papers: Single checkbox to select all available papers
+  • Auto-Select: AI algorithm chooses most relevant and highly-cited papers
+- Selected count: "X papers selected" with minimum 3 validation
+- Clear Selection button to reset choices
+
+<span class="prompt-section-title">CUSTOM INSTRUCTIONS FEATURE</span>
+- Prominent textarea labeled "Custom Instructions (Optional)"
+- Placeholder text: "Add specific requirements, focus areas, writing style preferences, or any other instructions for the AI..."
+- Helper text: "The AI will incorporate these instructions when writing your literature review"
+- Instructions are prepended to system prompt for OpenAI API calls
+- Supports any user requirements: focus areas, writing style, specific sections, analysis depth
+
+<span class="prompt-section-title">WRITING CONFIGURATION</span>
+- Review Type dropdown: Systematic Review, Narrative Review, Critical Analysis, Thematic Synthesis
+- Length selector: Brief (500 words)/Standard (1000 words)/Comprehensive (2000 words)
+- Citation Style: APA 7th Edition, IEEE, Chicago
+- Output Format: Plain Text, LaTeX
+- All settings preserved for regeneration
+
+<span class="prompt-section-title">GENERATED TEXT PANEL</span>
+- Header: "Generated Literature Review"
+- Progress indicator with spinner animation during generation
+- Text display area with proper academic formatting and paragraph structure
+- In-text citations matching selected style
+- Word count indicator at bottom
+- Regenerate button for new version with same settings
+- Copy to Clipboard and Download buttons
+
+<span class="prompt-section-title">REFERENCES PANEL</span>
+- Header: "References" with citation style indicator (e.g., "(APA)")
+- Formatted bibliography based on selected papers and chosen citation style
+- Plain text format: Standard academic citation formatting
+- LaTeX format: Proper BibTeX entries for academic publishing
+- Reference count indicator
+- Copy All References and Download .bib file buttons
+
+<span class="prompt-section-title">REAL OPENAI API INTEGRATION</span>
+- Actual fetch calls to https://api.openai.com/v1/chat/completions
+- Real API key validation via /v1/models endpoint
+- Complete paper JSON data sent to OpenAI including:
+  * Title, Authors, Year, Journal, DOI
+  * Abstract, Key Terms, Main Contribution
+  * Methodology, Research Gaps, Future Directions
+  * Category classification
+- Custom instructions incorporated into system prompt
+- Configurable model selection (GPT-3.5-turbo or GPT-4)
+- Proper error handling for API failures, rate limits, invalid keys
+
+<span class="prompt-section-title">API PROMPT ENGINEERING</span>
+System prompt: "You are an expert academic researcher writing a comprehensive literature review..."
+Enhanced with custom instructions when provided
+User prompt includes:
+- Selected papers as structured JSON with complete metadata
+- Requested review type, length, and citation style
+- Instruction to synthesize, compare, and analyze papers thematically
+- Request for proper academic structure and flow
+
+<span class="prompt-section-title">VISUAL DESIGN UPDATES</span>
+- Consistent blue theme: #0066FF primary color throughout
+- Professional hamburger menu sidebar for filters (collapsible)
+- Timeline papers color-coded by year (2020: light blue → 2025: dark blue)
+- Network view uses blue gradient for category colors
+- Panel backgrounds: White with subtle borders
+- Custom instructions textarea with professional styling
+- Progress indicators with blue gradient animations
+- Error/success states with appropriate colors
+- Responsive three-panel layout that stacks on mobile
+
+<span class="prompt-section-title">TECHNICAL SPECIFICATIONS</span>
+- Real OpenAI API integration with proper headers and authentication
+- Custom instructions preprocessing and injection into prompts
+- Complete paper metadata transmission to AI
+- Token estimation and cost calculation
+- Response streaming and progress indication
+- Citation format conversion functions
+- BibTeX generation for LaTeX output
+- File download functionality for generated content
+- Error handling with user-friendly messages and retry options
+- Cross-tab state synchronization with filter system
+
+<span class="prompt-section-title">INTEGRATION WITH EXISTING SYSTEM</span>
+- Uses filtered papers from sidebar filter system
+- Maintains paper selection across tab switches
+- Shares tooltip component for paper preview
+- Consistent data structure with other tabs
+- Inherits responsive design patterns
+- Compatible with professional hamburger menu sidebar
+
+<span class="prompt-section-title">RESPONSIVE DESIGN</span>
+- Desktop: Three-panel horizontal layout with optimal proportions
+- Tablet: Vertical stacking with collapsible sections
+- Mobile: Single column accordion-style panels
+- Touch-friendly controls and buttons
+- Minimum 12px font size for readability
+- Proper spacing and padding for all screen sizes
+
+<span class="prompt-section-title">ERROR HANDLING</span>
+- Invalid API key: Clear setup instructions and troubleshooting
+- Rate limit exceeded: Wait time indication and automatic retry
+- Insufficient papers: Prominent validation message
+- Network failure: Offline detection and retry options
+- Token limit exceeded: Suggestion to reduce paper selection
+- Generation failure: Option to try different model or settings
+
+<span class="prompt-section-title">INTEGRATION NOTES</span>
+- Compatible with professional hamburger sidebar filter system
+- Supports year-based color coding from timeline view
+- Uses blue gradient network category colors
+- Maintains Mohammad Dehghani copyright notice
+- Follows established responsive design patterns
+- Integrates with existing tooltip and modal systems
+
+END OF STAGE 4 PROMPT
